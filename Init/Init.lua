@@ -631,9 +631,9 @@ function CraftSim.INIT:HookToProfessionUnlearnedFunction()
 	end
 
 	-- 12.1.7 moved the global AbandonSkill to C_SkillInfo.AbandonSkill
-	if C_SkillInfo and C_SkillInfo.AbandonSkill then
+	if C_SkillInfo and type(C_SkillInfo.AbandonSkill) == "function" then
 		hooksecurefunc(C_SkillInfo, "AbandonSkill", OnSkillAbandoned)
-	elseif AbandonSkill then
+	elseif type(AbandonSkill) == "function" then
 		hooksecurefunc("AbandonSkill", OnSkillAbandoned)
 	end
 end
