@@ -618,8 +618,7 @@ end
 
 function CraftSim.INIT:HookToProfessionUnlearnedFunction()
 	-- will be base skill line id
-
-	hooksecurefunc("AbandonSkill", function(skilllineID)
+	local function OnSkillAbandoned(skilllineID)
 		local professionInfo = C_TradeSkillUI.GetProfessionInfoBySkillLineID(skilllineID)
 		if professionInfo then
 			local crafterUID = CraftSim.UTIL:GetPlayerCrafterUID()
@@ -629,7 +628,14 @@ function CraftSim.INIT:HookToProfessionUnlearnedFunction()
 
 			CraftSim.DB.CRAFTER:RemoveCrafterProfessionData(crafterUID, profession)
 		end
-	end)
+	end
+
+	-- 12.1.7 moved the global AbandonSkill to C_SkillInfo.AbandonSkill
+	if C_SkillInfo and type(C_SkillInfo.AbandonSkill) == "function" then
+		hooksecurefunc(C_SkillInfo, "AbandonSkill", OnSkillAbandoned)
+	elseif type(AbandonSkill) == "function" then
+		hooksecurefunc("AbandonSkill", OnSkillAbandoned)
+	end
 end
 
 local concentrationButtonHooked = false
