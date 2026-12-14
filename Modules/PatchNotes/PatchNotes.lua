@@ -27,6 +27,9 @@ function CraftSim.PATCH_NOTES:GetPatchNotes(itemMap)
         CraftSim.MEDIA:GetAsTextIcon(CraftSim.MEDIA.IMAGES.PIXEL_HEART, 0.15)
     local patchNotes = {
         f.bb("Hello and thank you for using CraftSim! ( You are awesome! )\n"),
+        newP("27.0.9"),
+        f.p .. "Fix profession unlearning compatibility with WoW 12.1.7",
+        data("12.1.7.71423"),
         newP("27.0.8"),
         data("12.1.5.70391"),
         newP("27.0.7"),
