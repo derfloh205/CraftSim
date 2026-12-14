@@ -229,14 +229,15 @@ function CraftSim.OPTIONS:InitTSMPanelFromTemplate(parent)
     tsmReagentsPriceExpression:SetText(CraftSim.DB.OPTIONS:Get(CraftSim.CONST.GENERAL_OPTIONS.TSM_PRICE_KEY_REAGENTS))
     tsmReagentsPriceExpression:SetScript("OnEscapePressed", function() tsmReagentsPriceExpression:ClearFocus() end)
     tsmReagentsPriceExpression:SetScript("OnEnterPressed", function() tsmReagentsPriceExpression:ClearFocus() end)
+    local validationInfoReagents
     tsmReagentsPriceExpression:SetScript("OnTextChanged", function()
         local expression = tsmReagentsPriceExpression:GetText()
         local isValid = TSM_API.IsCustomPriceValid(expression)
         if not isValid then
-            CraftSimTSMStringValidationInfoReagents:SetText(CraftSim.GUTIL:ColorizeText(
+            validationInfoReagents:SetText(CraftSim.GUTIL:ColorizeText(
                 L("OPTIONS_TSM_INVALID_EXPRESSION"), CraftSim.GUTIL.COLORS.RED))
         else
-            CraftSimTSMStringValidationInfoReagents:SetText(CraftSim.GUTIL:ColorizeText(
+            validationInfoReagents:SetText(CraftSim.GUTIL:ColorizeText(
                 L("OPTIONS_TSM_VALID_EXPRESSION"), CraftSim.GUTIL.COLORS.GREEN))
             CraftSim.DB.OPTIONS:Save(CraftSim.CONST.GENERAL_OPTIONS.TSM_PRICE_KEY_REAGENTS,
                 tsmReagentsPriceExpression:GetText())
@@ -259,8 +260,7 @@ function CraftSim.OPTIONS:InitTSMPanelFromTemplate(parent)
         end
     })
 
-    local validationInfoReagents = parent:CreateFontString('CraftSimTSMStringValidationInfoReagents', 'OVERLAY',
-        'GameFontNormal')
+    validationInfoReagents = parent:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
     validationInfoReagents:SetPoint("LEFT", resetReagentsBtn.frame, "RIGHT", 10, 0)
     validationInfoReagents:SetText(CraftSim.GUTIL:ColorizeText(
         L("OPTIONS_TSM_VALID_EXPRESSION"), CraftSim.GUTIL.COLORS.GREEN))
@@ -278,14 +278,15 @@ function CraftSim.OPTIONS:InitTSMPanelFromTemplate(parent)
     tsmItemsPriceExpression:SetText(CraftSim.DB.OPTIONS:Get(CraftSim.CONST.GENERAL_OPTIONS.TSM_PRICE_KEY_ITEMS))
     tsmItemsPriceExpression:SetScript("OnEscapePressed", function() tsmItemsPriceExpression:ClearFocus() end)
     tsmItemsPriceExpression:SetScript("OnEnterPressed", function() tsmItemsPriceExpression:ClearFocus() end)
+    local validationInfoItems
     tsmItemsPriceExpression:SetScript("OnTextChanged", function()
         local expression = tsmItemsPriceExpression:GetText()
         local isValid = TSM_API.IsCustomPriceValid(expression)
         if not isValid then
-            CraftSimTSMStringValidationInfoItems:SetText(CraftSim.GUTIL:ColorizeText(
+            validationInfoItems:SetText(CraftSim.GUTIL:ColorizeText(
                 L("OPTIONS_TSM_INVALID_EXPRESSION"), CraftSim.GUTIL.COLORS.RED))
         else
-            CraftSimTSMStringValidationInfoItems:SetText(CraftSim.GUTIL:ColorizeText(
+            validationInfoItems:SetText(CraftSim.GUTIL:ColorizeText(
                 L("OPTIONS_TSM_VALID_EXPRESSION"), CraftSim.GUTIL.COLORS.GREEN))
             CraftSim.DB.OPTIONS:Save(CraftSim.CONST.GENERAL_OPTIONS.TSM_PRICE_KEY_ITEMS,
                 tsmItemsPriceExpression:GetText())
@@ -308,8 +309,7 @@ function CraftSim.OPTIONS:InitTSMPanelFromTemplate(parent)
         end
     })
 
-    local validationInfoItems = parent:CreateFontString('CraftSimTSMStringValidationInfoItems', 'OVERLAY',
-        'GameFontNormal')
+    validationInfoItems = parent:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
     validationInfoItems:SetPoint("LEFT", resetItemsBtn.frame, "RIGHT", 10, 0)
     validationInfoItems:SetText(CraftSim.GUTIL:ColorizeText(
         L("OPTIONS_TSM_VALID_EXPRESSION"), CraftSim.GUTIL.COLORS.GREEN))
@@ -327,14 +327,15 @@ function CraftSim.OPTIONS:InitTSMPanelFromTemplate(parent)
     tsmRestockExpression:SetText(CraftSim.DB.OPTIONS:Get(CraftSim.CONST.GENERAL_OPTIONS.TSM_RESTOCK_KEY_ITEMS))
     tsmRestockExpression:SetScript("OnEscapePressed", function() tsmRestockExpression:ClearFocus() end)
     tsmRestockExpression:SetScript("OnEnterPressed", function() tsmRestockExpression:ClearFocus() end)
+    local validationInfoRestockItems
     tsmRestockExpression:SetScript("OnTextChanged", function()
         local expression = tsmRestockExpression:GetText()
         local isValid = TSM_API.IsCustomPriceValid(expression)
         if not isValid then
-            CraftSimTSMStringValidationInfoRestockItems:SetText(CraftSim.GUTIL:ColorizeText(
+            validationInfoRestockItems:SetText(CraftSim.GUTIL:ColorizeText(
                 L("OPTIONS_TSM_INVALID_EXPRESSION"), CraftSim.GUTIL.COLORS.RED))
         else
-            CraftSimTSMStringValidationInfoRestockItems:SetText(CraftSim.GUTIL:ColorizeText(
+            validationInfoRestockItems:SetText(CraftSim.GUTIL:ColorizeText(
                 L("OPTIONS_TSM_VALID_EXPRESSION"), CraftSim.GUTIL.COLORS.GREEN))
             CraftSim.DB.OPTIONS:Save(CraftSim.CONST.GENERAL_OPTIONS.TSM_RESTOCK_KEY_ITEMS,
                 tsmRestockExpression:GetText())
@@ -357,9 +358,7 @@ function CraftSim.OPTIONS:InitTSMPanelFromTemplate(parent)
         end
     })
 
-    local validationInfoRestockItems = parent:CreateFontString('CraftSimTSMStringValidationInfoRestockItems',
-        'OVERLAY',
-        'GameFontNormal')
+    validationInfoRestockItems = parent:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
     validationInfoRestockItems:SetPoint("LEFT", resetRestockBtn.frame, "RIGHT", 10, 0)
     validationInfoRestockItems:SetText(CraftSim.GUTIL:ColorizeText(
         L("OPTIONS_TSM_VALID_EXPRESSION"), CraftSim.GUTIL.COLORS.GREEN))
@@ -397,14 +396,15 @@ function CraftSim.OPTIONS:InitTSMPanelFromTemplate(parent)
     tsmDepositExpression:SetText(CraftSim.DB.OPTIONS:Get(CraftSim.CONST.GENERAL_OPTIONS.TSM_DEPOSIT_EXPRESSION))
     tsmDepositExpression:SetScript("OnEscapePressed", function() tsmDepositExpression:ClearFocus() end)
     tsmDepositExpression:SetScript("OnEnterPressed", function() tsmDepositExpression:ClearFocus() end)
+    local validationInfoDeposit
     tsmDepositExpression:SetScript("OnTextChanged", function()
         local expression = tsmDepositExpression:GetText()
         local isValid = TSM_API.IsCustomPriceValid(expression)
         if not isValid then
-            CraftSimTSMStringValidationInfoDeposit:SetText(CraftSim.GUTIL:ColorizeText(
+            validationInfoDeposit:SetText(CraftSim.GUTIL:ColorizeText(
                 L("OPTIONS_TSM_INVALID_EXPRESSION"), CraftSim.GUTIL.COLORS.RED))
         else
-            CraftSimTSMStringValidationInfoDeposit:SetText(CraftSim.GUTIL:ColorizeText(
+            validationInfoDeposit:SetText(CraftSim.GUTIL:ColorizeText(
                 L("OPTIONS_TSM_VALID_EXPRESSION"), CraftSim.GUTIL.COLORS.GREEN))
             CraftSim.DB.OPTIONS:Save(CraftSim.CONST.GENERAL_OPTIONS.TSM_DEPOSIT_EXPRESSION,
                 tsmDepositExpression:GetText())
@@ -429,8 +429,7 @@ function CraftSim.OPTIONS:InitTSMPanelFromTemplate(parent)
         end
     })
 
-    local validationInfoDeposit = parent:CreateFontString('CraftSimTSMStringValidationInfoDeposit', 'OVERLAY',
-        'GameFontNormal')
+    validationInfoDeposit = parent:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
     validationInfoDeposit:SetPoint("LEFT", resetDepositBtn.frame, "RIGHT", 10, 0)
     validationInfoDeposit:SetText(CraftSim.GUTIL:ColorizeText(
         L("OPTIONS_TSM_VALID_EXPRESSION"), CraftSim.GUTIL.COLORS.GREEN))

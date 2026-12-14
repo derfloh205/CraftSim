@@ -1008,6 +1008,13 @@ function CraftSim.RecipeData:GetConcentrationCostForSkill(playerSkill, noRoundin
     local curveData, nextCurveData = CraftSim.UTIL:FindBracketData(playerSkillFactor,
         self.concentrationCurveData.curveData)
 
+    -- Some saved patron-order entries can reference incomplete or stale curve data.
+    -- Keep queue restoration alive in that case; the normal update path will refresh
+    -- the concentration cost once Blizzard supplies complete operation data.
+    if not curveConstantData then
+        return self.concentrationCost or 0
+    end
+
     local curveConstant = CraftSim.UTIL:CalculateCurveConstant(recipeDifficulty, curveConstantData,
         nextCurveConstantData)
     local recipeDifficultyFactor = (curveData and curveData.index) or 0
