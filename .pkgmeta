@@ -10,7 +10,7 @@ externals:
   Libs/AceDB-3.0: https://repos.curseforge.com/wow/ace3/trunk/AceDB-3.0
   Libs/AceComm-3.0: https://repos.curseforge.com/wow/ace3/trunk/AceComm-3.0
   Libs/AceSerializer-3.0: https://repos.curseforge.com/wow/ace3/trunk/AceSerializer-3.0
-  Libs/LibCompress: https://repos.curseforge.com/wow/libcompress/trunk
+  Libs/LibCompress: https://github.com/galmok/LibCompress
   Libs/LibDBIcon-1.0: https://repos.curseforge.com/wow/libdbicon-1-0/trunk
   Libs/LibGraph-2.0: https://repos.curseforge.com/wow/libgraph-2-0/trunk
 
