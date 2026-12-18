@@ -109,18 +109,10 @@ function CraftSim.TOPGEAR.UI:Init()
             end
         })
 
-        frame.content.simModeDropdown = CraftSim.GGUI.Dropdown({
-            parent = frame.content,
-            anchorParent = frame.title.frame,
-            anchorA = "TOP",
-            anchorB = "TOP",
-            offsetY = contentOffsetY,
-            width = 120,
-            clickCallback = function(_, _, value)
-                CraftSim.DB.OPTIONS:Save("TOP_GEAR_MODE", value)
-                CraftSim.TOPGEAR:OptimizeAndDisplay(CraftSim.MODULES.recipeData)
-            end
-        })
+        frame.content.simModeDropdown = CreateFrame("DropdownButton", nil, frame.content,
+            "WowStyle1DropdownTemplate")
+        frame.content.simModeDropdown:SetPoint("TOP", frame.title.frame, "TOP", 0, contentOffsetY)
+        frame.content.simModeDropdown:SetSize(145, 25)
 
         frame.content.profitText = frame.content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         frame.content.profitText:SetPoint("CENTER", frame.content, "CENTER", 0, contentOffsetY + 10)
@@ -286,6 +278,7 @@ end
 ---@param exportMode number
 function CraftSim.TOPGEAR.UI:UpdateModeDropdown(recipeData, exportMode)
     local topGearFrame = self.module.frame
+    local simModeDropdown = topGearFrame.content.simModeDropdown
 
     local topGearMode = CraftSim.DB.OPTIONS:Get("TOP_GEAR_MODE")
     local availableModes = CraftSim.TOPGEAR:GetAvailableTopGearModesByRecipeDataAndType(recipeData)
@@ -294,15 +287,18 @@ function CraftSim.TOPGEAR.UI:UpdateModeDropdown(recipeData, exportMode)
         CraftSim.DB.OPTIONS:Save("TOP_GEAR_MODE", topGearMode)
     end
 
-    availableModes = CraftSim.GUTIL:Map(availableModes, function(mode) return { label = mode, value = mode } end)
-
-    local topGearMode = CraftSim.DB.OPTIONS:Get("TOP_GEAR_MODE")
-
-    topGearFrame.content.simModeDropdown:SetData({
-        data = availableModes,
-        initialValue = topGearMode,
-        initialLabel = topGearMode
-    })
+    simModeDropdown:SetDefaultText(topGearMode or "")
+    simModeDropdown:SetupMenu(function(dropdown, rootDescription)
+        for _, mode in ipairs(availableModes) do
+            rootDescription:CreateRadio(mode, function()
+                return CraftSim.DB.OPTIONS:Get("TOP_GEAR_MODE") == mode
+            end, function()
+                CraftSim.DB.OPTIONS:Save("TOP_GEAR_MODE", mode)
+                dropdown:SetDefaultText(mode)
+                CraftSim.TOPGEAR:OptimizeAndDisplay(CraftSim.MODULES.recipeData)
+            end)
+        end
+    end)
 end
 
 function CraftSim.TOPGEAR.UI:RestoreFrameConfig()
