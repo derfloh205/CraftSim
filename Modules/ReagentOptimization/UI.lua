@@ -52,25 +52,14 @@ function CraftSim.REAGENT_OPTIMIZATION.UI:Init()
     self.module.frame = frame
 
     local function createContent(frame)
-        frame.content.maxQualityDropdown = GGUI.Dropdown {
-            parent = frame.content, anchorParent = frame.content, anchorA = "TOP", anchorB = "TOP", offsetX = 15, offsetY = -30,
-            width = 50,
-            clickCallback = function(_, label, value)
-                local maxOptimizationQualities = CraftSim.DB.OPTIONS:Get(
-                    "REAGENT_OPTIMIZATION_RECIPE_MAX_OPTIMIZATION_QUALITY")
-                local currentRecipeID = CraftSim.INIT.initialRecipeID
-
-                if currentRecipeID then
-                    maxOptimizationQualities[currentRecipeID] = value
-                end
-
-                CraftSim.REAGENT_OPTIMIZATION:Update()
-            end,
-        }
+        frame.content.maxQualityDropdown = CreateFrame("DropdownButton", nil, frame.content,
+            "WowStyle1DropdownTemplate")
+        frame.content.maxQualityDropdown:SetPoint("TOP", frame.content, "TOP", 15, -30)
+        frame.content.maxQualityDropdown:SetSize(65, 25)
 
         frame.content.highestProfitCheckbox = GGUI.Checkbox {
-            parent = frame.content, anchorParent = frame.content.maxQualityDropdown.frame,
-            anchorA = "LEFT", anchorB = "RIGHT", offsetX = -5, offsetY = 2,
+            parent = frame.content, anchorParent = frame.content.maxQualityDropdown,
+            anchorA = "LEFT", anchorB = "RIGHT", offsetX = 5, offsetY = 0,
             initialValue = CraftSim.DB.OPTIONS:Get("REAGENT_OPTIMIZATION_TOP_PROFIT_ENABLED"),
             labelOptions = {
                 text = "Top Profit"
@@ -83,7 +72,7 @@ function CraftSim.REAGENT_OPTIMIZATION.UI:Init()
         }
 
         frame.content.maxQualityLabel = GGUI.Text {
-            parent = frame.content, anchorPoints = { { anchorParent = frame.content.maxQualityDropdown.frame, anchorA = "RIGHT", anchorB = "LEFT", offsetX = 16, offsetY = 2 } },
+            parent = frame.content, anchorPoints = { { anchorParent = frame.content.maxQualityDropdown, anchorA = "RIGHT", anchorB = "LEFT", offsetX = -5, offsetY = 0 } },
             text = CraftSim.LOCAL:GetText("REAGENTS_MAXIMUM_QUALITY"),
             justifyOptions = { type = "H", align = "LEFT" },
         }
@@ -588,14 +577,14 @@ function CraftSim.REAGENT_OPTIMIZATION.UI:UpdateReagentDisplay(recipeData)
         .advancedOptimizationButton --[[@as GGUI.Button]]
     advancedOptimizationButton:SetStatus("ENABLED")
 
-    local maxQualityDropdown = reagentOptimizationFrame.content.maxQualityDropdown --[[@as GGUI.Dropdown]]
+    local maxQualityDropdown = reagentOptimizationFrame.content.maxQualityDropdown
     local finishingSlots = reagentOptimizationFrame.content.finishingReagentSlots
 
     for _, slot in ipairs(finishingSlots) do
         slot:Hide()
     end
 
-    maxQualityDropdown:SetVisible(recipeData.supportsQualities)
+    maxQualityDropdown:SetShown(recipeData.supportsQualities)
     reagentOptimizationFrame.content.maxQualityLabel:SetVisible(recipeData.supportsQualities)
     reagentOptimizationFrame.content.qualityText:SetVisible(recipeData.supportsQualities)
     reagentOptimizationFrame.content.qualityIcon:SetVisible(recipeData.supportsQualities)
@@ -639,11 +628,27 @@ function CraftSim.REAGENT_OPTIMIZATION.UI:UpdateReagentDisplay(recipeData)
         else
             initialQualityIconLabel = GUTIL:GetQualityIconString(initialValue, qualityIconSize, qualityIconSize, 0, -2)
         end
-        maxQualityDropdown:SetData {
-            data = dropdownData,
-            initialValue = initialValue,
-            initialLabel = initialQualityIconLabel,
-        }
+        maxQualityDropdown.selectedValue = initialValue
+        maxQualityDropdown:SetDefaultText(initialQualityIconLabel)
+        maxQualityDropdown:SetupMenu(function(dropdown, rootDescription)
+            for _, entry in ipairs(dropdownData) do
+                rootDescription:CreateRadio(entry.label, function()
+                    return dropdown.selectedValue == entry.value
+                end, function()
+                    dropdown.selectedValue = entry.value
+                    dropdown:SetDefaultText(entry.label)
+                    local maxOptimizationQualities = CraftSim.DB.OPTIONS:Get(
+                        "REAGENT_OPTIMIZATION_RECIPE_MAX_OPTIMIZATION_QUALITY")
+                    local currentRecipeID = CraftSim.INIT.initialRecipeID
+
+                    if currentRecipeID then
+                        maxOptimizationQualities[currentRecipeID] = entry.value
+                    end
+
+                    CraftSim.REAGENT_OPTIMIZATION:Update()
+                end)
+            end
+        end)
 
         if recipeData:HasSimplifiedQualityResult() then
             reagentOptimizationFrame.content.qualityIcon:SetQualitySimplified(recipeData.resultData.expectedQuality)
