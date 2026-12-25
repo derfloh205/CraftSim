@@ -258,8 +258,35 @@ end
 ---@param prI CraftSim.RecipeData.ParentRecipeInfo
 ---@return CraftSim.CraftQueueItem | nil
 function CraftSim.CraftQueue:FindRecipeByParentRecipeInfo(prI)
-    return self.recipeCrafterMap
-        [prI.crafterUID .. ":" .. prI.recipeID .. ":" .. prI.subRecipeDepth .. ":" .. tostring(prI.concentrating)]
+    if not prI then
+        return nil
+    end
+
+    if prI.recipeCraftQueueUID then
+        local exactMatch = self.recipeCrafterMap[prI.recipeCraftQueueUID]
+        if exactMatch then
+            return exactMatch
+        end
+    end
+
+    -- Fallback for legacy deserialized ParentRecipeInfo without recipeCraftQueueUID,
+    -- or parents whose craftListID/order/soulbound-finisher state changed after OptimizeSubRecipes.
+    local fallback
+    for _, cqi in ipairs(self.craftQueueItems) do
+        local rd = cqi and cqi.recipeData
+        if rd
+            and rd:GetCrafterUID() == prI.crafterUID
+            and rd.recipeID == prI.recipeID
+            and rd.subRecipeDepth == prI.subRecipeDepth then
+            if rd.concentrating == prI.concentrating then
+                return cqi
+            elseif not fallback then
+                fallback = cqi
+            end
+        end
+    end
+
+    return fallback
 end
 
 function CraftSim.CraftQueue:ClearAll()
