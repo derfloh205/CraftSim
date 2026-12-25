@@ -166,6 +166,7 @@ function CraftSim.RecipeData:new(options)
     ---@field recipeName string
     ---@field subRecipeDepth number
     ---@field concentrating boolean
+    ---@field recipeCraftQueueUID? RecipeCraftQueueUID
     --- recipeData references for which the recipeData is used as subRecipe
     ---@type CraftSim.RecipeData.ParentRecipeInfo[]
     self.parentRecipeInfo = {}
@@ -3088,6 +3089,9 @@ end
 ---@param prI CraftSim.RecipeData.ParentRecipeInfo
 function CraftSim.RecipeData:HasParentRecipeInfo(prI)
     return GUTIL:Some(self.parentRecipeInfo, function(parentRecipeInfo)
+        if parentRecipeInfo.recipeCraftQueueUID and prI.recipeCraftQueueUID then
+            return parentRecipeInfo.recipeCraftQueueUID == prI.recipeCraftQueueUID
+        end
         return parentRecipeInfo.recipeID == prI.recipeID and parentRecipeInfo.crafterUID == prI.crafterUID and
             parentRecipeInfo.subRecipeDepth == prI.subRecipeDepth and parentRecipeInfo.concentrating == prI
             .concentrating
@@ -3105,6 +3109,7 @@ function CraftSim.RecipeData:CreateParentRecipeInfo()
         recipeName = self.recipeName,
         subRecipeDepth = self.subRecipeDepth,
         concentrating = self.concentrating,
+        recipeCraftQueueUID = self:GetRecipeCraftQueueUID(),
     }
     return pri
 end
