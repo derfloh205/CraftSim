@@ -64,6 +64,8 @@ function CraftSim.ProfessionGear:GetStatsFromEnchant()
 	return stats
 end
 
+local statsByLink = {}
+
 ---@param itemLink string?
 function CraftSim.ProfessionGear:SetItem(itemLink)
 	self.professionStats:Clear()
@@ -73,6 +75,11 @@ function CraftSim.ProfessionGear:SetItem(itemLink)
 	end
 
 	self.item = Item:CreateFromItemLink(itemLink)
+
+	if statsByLink[itemLink] then
+		self.professionStats:add(statsByLink[itemLink])
+		return
+	end
 
 	-- parse stats
 	local extractedStats = C_Item.GetItemStats(itemLink)
@@ -117,6 +124,9 @@ function CraftSim.ProfessionGear:SetItem(itemLink)
 	end
 
 	self.professionStats:add(self:GetStatsFromEnchant())
+	if parsedSkill > 0 then
+		statsByLink[itemLink] = self.professionStats:Copy()
+	end
 end
 
 ---@return number
