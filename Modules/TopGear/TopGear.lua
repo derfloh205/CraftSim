@@ -189,6 +189,30 @@ function CraftSim.TOPGEAR:GetUniqueCombosFromAllPermutations(totalCombos, isCook
     return uniqueCombos
 end
 
+local toolScans, toolScanEvents = {}, CreateFrame("Frame")
+for _, event in ipairs({
+    "BAG_UPDATE",
+    "PLAYER_EQUIPMENT_CHANGED",
+    "BANKFRAME_OPENED",
+    "BANKFRAME_CLOSED",
+    "PLAYER_ENTERING_WORLD",
+}) do
+    toolScanEvents:RegisterEvent(event)
+end
+toolScanEvents:SetScript("OnEvent", function()
+    wipe(toolScans)
+end)
+
+-- Callers may mutate returned gear objects, so hand out fresh copies of cached tools.
+local function copyTools(tools)
+    return GUTIL:Map(tools, function(tool)
+        local copy = CraftSim.ProfessionGear()
+        copy.item = tool.item
+        copy.professionStats:add(tool.professionStats)
+        return copy
+    end)
+end
+
 ---@param recipeData CraftSim.RecipeData
 ---@param forceCache? boolean when true, return DB snapshot only (alt crafter / deserialized queue items)
 ---@return CraftSim.ProfessionGear[] inventoryGear
@@ -208,6 +232,23 @@ function CraftSim.TOPGEAR:GetProfessionGearFromInventory(recipeData, forceCache)
     local inventoryGear = {}
     local recipeExpansionID = recipeData.professionData and recipeData.professionData.expansionID
     local pendingItemLoads = false
+    local scanKey = strjoin(
+        ":",
+        crafterUID,
+        tostring(profession),
+        tostring(currentProfession),
+        tostring(recipeExpansionID)
+    )
+    local scan = toolScans[scanKey]
+    if scan and GetTime() - scan.time < 5 then
+        inventoryGear = copyTools(scan.tools)
+        for _, professionGear in ipairs(inventoryGear) do
+            CraftSim.DB.CRAFTER:SaveProfessionGearAvailable(crafterUID, profession, professionGear)
+        end
+        CraftSim.DB.CRAFTER:FlagProfessionGearCached(crafterUID, profession)
+        recipeData.professionGearCached = true
+        return inventoryGear
+    end
 
     for bag = Enum.BagIndex.Backpack, Enum.BagIndex.CharacterBankTab_6 do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
@@ -252,6 +293,7 @@ function CraftSim.TOPGEAR:GetProfessionGearFromInventory(recipeData, forceCache)
     else
         CraftSim.DB.CRAFTER:FlagProfessionGearCached(crafterUID, profession)
         recipeData.professionGearCached = true
+        toolScans[scanKey] = { time = GetTime(), tools = copyTools(inventoryGear) }
     end
 
     return inventoryGear
